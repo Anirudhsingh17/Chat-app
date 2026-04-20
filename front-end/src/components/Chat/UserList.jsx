@@ -3,10 +3,8 @@ import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { socket } from '../../socket';
 
-const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
+const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange, onlineUsers = [] }) => {
     const [users, setUsers] = useState([]);
-    const [onlineUsers, setOnlineUsers] = useState([]);
-    const { user: currentUser } = useAuth();
 
     const fetchUsers = async () => {
         try {
@@ -24,25 +22,15 @@ const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
     useEffect(() => {
         fetchUsers();
 
-        const handleOnlineUsers = (onlineIds) => {
-            console.log('Frontend: Received online users:', onlineIds);
-            setOnlineUsers(onlineIds);
-        };
-
         const handleConnect = () => {
-            console.log('Frontend: Socket connected, getting online users');
-            socket.emit('get_online_users');
+            console.log('UserList: Socket connected');
+            // get_online_users is now handled by ChatMain.jsx upon connect to ensure timing
         };
 
-        socket.on('online_users', handleOnlineUsers);
         socket.on('connect', handleConnect);
 
-        // Request initial list if socket is already connected
-        if (socket.connected) {
-            handleConnect();
-        }
-
-        const handleRefresh = (data) => {
+        const handleRefresh = () => {
+            console.log('UserList: Refreshing due to socket event');
             fetchUsers();
         };
 
@@ -51,7 +39,6 @@ const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
         socket.on('update_unread', handleRefresh);
 
         return () => {
-            socket.off('online_users', handleOnlineUsers);
             socket.off('connect', handleConnect);
             socket.off('receive_message', handleRefresh);
             socket.off('messages_read', handleRefresh);
@@ -60,7 +47,7 @@ const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
     }, []);
 
     return (
-        <div className="flex-1 overflow-y-auto py-2">
+        <div className="flex-1 overflow-y-auto py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent hover:scrollbar-thumb-text-muted">
             <div className="px-4 py-2 mb-2">
                 <p className="text-xs font-bold text-text-muted uppercase tracking-widest pl-2">Contacts</p>
             </div>
@@ -73,15 +60,15 @@ const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
                     <div
                         key={u._id}
                         onClick={() => onSelectUser(u)}
-                        className={`user-item flex items-center p-4 cursor-pointer transition-all ${selectedUser?._id === u._id ? 'user-item-active' : 'hover:bg-bg-main'
+                        className={`user-item flex items-center p-4 cursor-pointer transition-all border-l-4 ${selectedUser?._id === u._id ? 'bg-bg-card border-accent' : 'border-transparent hover:bg-bg-card'
                             }`}
                     >
                         <div className="relative">
-                            <div className="w-12 h-12 rounded-full bg-bg-main flex items-center justify-center font-bold text-lg text-primary border border-border shadow-inner">
+                            <div className="w-12 h-12 rounded-full bg-bg-card flex items-center justify-center font-bold text-lg text-primary border border-border shadow-inner">
                                 {u.name[0].toUpperCase()}
                             </div>
                             {onlineUsers.includes(u._id) && (
-                                <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-accent rounded-full border-2 border-bg-card shadow-sm"></div>
+                                <div className="absolute bottom-0 right-0 w-3 h-3 bg-accent rounded-full border-2 border-bg-main shadow-sm"></div>
                             )}
                         </div>
                         <div className="ml-4 flex-1">
@@ -92,9 +79,9 @@ const UserList = ({ onSelectUser, selectedUser, onTotalUnreadChange }) => {
                                         <span className="text-[10px] uppercase font-bold text-accent tracking-tighter animate-pulse mb-1">Online</span>
                                     )}
                                     {u.unreadCount > 0 && (
-                                        <span className="bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-lg animate-fade-in">
+                                        <div className="flex items-center justify-center min-w-[22px] h-[22px] bg-accent text-bg-main text-[10px] font-extrabold px-1 rounded-full animate-fade-in translate-y-[-2px]">
                                             {u.unreadCount}
-                                        </span>
+                                        </div>
                                     )}
                                 </div>
                             </div>

@@ -21,12 +21,14 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="glass p-8 rounded-2xl w-full max-w-md shadow-2xl border border-white/10">
+        <div className="h-full w-full flex items-center justify-center p-4 ">
+            <div className="glass p-8 rounded-3xl w-full max-w-md shadow-2xl border border-white/10 transform transition-all hover:scale-[1.01] duration-300 rounded-lg">
                 <div className="flex flex-col items-center mb-8">
-                    <Logo size={80} className="mb-2" />
-                    <h1 className="text-4xl font-extrabold tracking-tight text-white">Chatify</h1>
-                    <p className="text-text-muted text-sm mt-1">Connect instantly, everywhere</p>
+                    <div className="p-4 bg-white/5 rounded-2xl mb-4 shadow-inner border border-white/5">
+                        <Logo size={60} />
+                    </div>
+                    <h1 className="text-4xl font-extrabold tracking-tighter text-white">Chatify</h1>
+                    <p className="text-text-muted text-sm mt-1 font-medium">Connect instantly, everywhere</p>
                 </div>
                 <h2 className="text-2xl font-bold mb-6 text-center text-white/90">Welcome Back</h2>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -58,7 +60,7 @@ const Login = () => {
                             />
                         </div>
                     </div>
-                    <button type="submit" className="btn-primary w-full mt-6 shadow-lg shadow-primary/20">
+                    <button type="submit" className="btn-primary w-full mt-6">
                         <LogIn size={20} className="mr-2" />
                         Sign In
                     </button>

@@ -93,4 +93,55 @@ router.post('/read/:conversationId', protect, async (req, res) => {
     }
 });
 
+// Delete a single message
+router.delete('/message/:messageId', protect, async (req, res) => {
+    try {
+        const { messageId } = req.params;
+        const message = await Message.findById(messageId);
+
+        if (!message) {
+            return res.status(404).json({ message: 'Message not found' });
+        }
+
+        // Make sure only the sender can delete the message
+        if (message.senderId.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ message: 'Not authorized to delete this message' });
+        }
+
+        await Message.findByIdAndDelete(messageId);
+
+        // Invalidate cache
+        if (getIsRedisConnected()) {
+            await redisClient.del(`chat:${message.conversationId}`);
+        }
+
+        res.json({ message: 'Message deleted successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
+// Clear entire chat history
+router.delete('/history/:conversationId', protect, async (req, res) => {
+    try {
+        const { conversationId } = req.params;
+        
+        // Ensure user is part of the conversation
+        if (!conversationId.includes(req.user._id.toString())) {
+            return res.status(403).json({ message: 'Not authorized to clear this chat' });
+        }
+
+        await Message.deleteMany({ conversationId });
+
+        // Invalidate cache
+        if (getIsRedisConnected()) {
+            await redisClient.del(`chat:${conversationId}`);
+        }
+
+        res.json({ message: 'Chat history cleared successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
 module.exports = router;

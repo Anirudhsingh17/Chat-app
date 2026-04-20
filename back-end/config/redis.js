@@ -4,7 +4,7 @@ const redisClient = createClient({
     url: process.env.REDIS_URL,
     socket: {
         reconnectStrategy: (retries) => {
-            // Try reconnecting every 30 seconds
+
             return 30000;
         }
     }

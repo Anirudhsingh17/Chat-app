@@ -22,11 +22,13 @@ const Signup = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="glass p-8 rounded-2xl w-full max-w-md shadow-2xl border border-white/10">
-                <div className="flex flex-col items-center mb-6">
-                    <Logo size={70} className="mb-2" />
-                    <h1 className="text-3xl font-extrabold tracking-tight text-white">Chatify</h1>
+        <div className="h-full w-full flex items-center justify-center p-4">
+            <div className="glass p-8 rounded-3xl w-full max-w-md shadow-2xl border border-white/10 transform transition-all hover:scale-[1.01] duration-300">
+                <div className="flex flex-col items-center mb-8">
+                    <div className="p-3 bg-white/5 rounded-2xl mb-3 shadow-inner border border-white/5">
+                        <Logo size={50} />
+                    </div>
+                    <h1 className="text-3xl font-extrabold tracking-tighter text-white">Chatify</h1>
                     <p className="text-text-muted text-xs mt-1 uppercase tracking-widest font-bold">Join the revolution</p>
                 </div>
                 <h2 className="text-2xl font-bold mb-6 text-center text-white/90">Create Account</h2>
@@ -73,7 +75,7 @@ const Signup = () => {
                             />
                         </div>
                     </div>
-                    <button type="submit" className="btn-primary w-full mt-6 shadow-lg shadow-primary/20">
+                    <button type="submit" className="btn-primary w-full mt-6">
                         <UserPlus size={20} className="mr-2" />
                         Create Account
                     </button>

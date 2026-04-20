@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "anti-purple-ui": {
+      "source": "blunotech-dev/agents",
+      "sourceType": "github",
+      "computedHash": "b56beaf9a43bc5da3ce3f881f59b9cced0cd6f83678f410fd18a542becf40942"
+    }
+  }
+}

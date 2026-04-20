@@ -16,20 +16,22 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-bg-main text-white relative overflow-hidden">
+        <div className="h-screen w-full bg-bg-main text-text-main relative overflow-hidden flex flex-col">
           <BackgroundLogo />
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <ChatMain />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
+          <main className="flex-1 relative z-10 flex flex-col h-full">
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <ChatMain />
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          </main>
         </div>
       </Router>
     </AuthProvider>

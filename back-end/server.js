@@ -130,6 +130,24 @@ io.on('connection', (socket) => {
         }
     });
 
+    socket.on('delete_message', (data) => {
+        const { messageId, receiverId } = data;
+        console.log('SERVER: delete_message', { messageId, receiverId });
+        const receiverSocketId = onlineUsers.get(receiverId);
+        if (receiverSocketId && receiverSocketId !== socket.id) {
+            io.to(receiverSocketId).emit('message_deleted', { messageId });
+        }
+    });
+
+    socket.on('clear_chat', (data) => {
+        const { conversationId, receiverId } = data;
+        console.log('SERVER: clear_chat', { conversationId, receiverId });
+        const receiverSocketId = onlineUsers.get(receiverId);
+        if (receiverSocketId && receiverSocketId !== socket.id) {
+            io.to(receiverSocketId).emit('chat_cleared', { conversationId });
+        }
+    });
+
     socket.on('disconnect', () => {
         for (const [userId, socketId] of onlineUsers.entries()) {
             if (socketId === socket.id) {

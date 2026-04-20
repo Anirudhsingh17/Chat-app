@@ -9,16 +9,38 @@ import Logo from '../Common/Logo';
 const ChatMain = () => {
     const [selectedUser, setSelectedUser] = useState(null);
     const [totalUnread, setTotalUnread] = useState(0);
+    const [onlineUsers, setOnlineUsers] = useState([]);
     const { user, logout } = useAuth();
 
     useEffect(() => {
-        if (user) {
-            socket.connect();
-            console.log('Frontend: Socket connecting and joining room:', user._id);
+        if (!user) return;
+
+        const handleConnect = () => {
+            console.log('Frontend: Socket connected and joining room:', user._id);
             socket.emit('join', user._id);
+        };
+
+        // Attach connect listener
+        socket.on('connect', handleConnect);
+
+        // If already connected, manual join (since connect event already fired)
+        if (socket.connected) {
+            handleConnect();
+        } else {
+            socket.connect();
         }
+
+        const handleOnlineUsers = (onlineIds) => {
+            console.log('Frontend: Received online users:', onlineIds);
+            setOnlineUsers(onlineIds);
+        };
+
+        socket.on('online_users', handleOnlineUsers);
+
         return () => {
             console.log('Frontend: Socket disconnecting');
+            socket.off('connect', handleConnect);
+            socket.off('online_users', handleOnlineUsers);
             socket.disconnect();
         };
     }, [user]);
@@ -57,9 +79,9 @@ const ChatMain = () => {
                     {totalUnread > 0 && (
                         <div className="relative">
                             <div className="absolute -top-1 -right-1 w-2 h-2 bg-accent rounded-full animate-ping"></div>
-                            <span className="bg-primary text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-lg">
+                            <div className="bg-accent text-bg-main text-[10px] font-extrabold min-w-[22px] h-[22px] flex items-center justify-center px-1.5 rounded-lg">
                                 {totalUnread}
-                            </span>
+                            </div>
                         </div>
                     )}
                 </div>
@@ -68,17 +90,21 @@ const ChatMain = () => {
                     onSelectUser={setSelectedUser}
                     selectedUser={selectedUser}
                     onTotalUnreadChange={setTotalUnread}
+                    onlineUsers={onlineUsers}
                 />
             </div>
 
             {/* Main Chat Area */}
             {selectedUser ? (
-                <ChatWindow selectedUser={selectedUser} />
+                <ChatWindow 
+                    selectedUser={selectedUser} 
+                    isOnline={onlineUsers.includes(selectedUser._id)}
+                />
             ) : (
                 <div className="flex-1 flex flex-col items-center justify-center bg-bg-main relative p-8">
                     {/* Hero Section */}
-                    <div className="glass p-12 rounded-[40px] w-full max-w-lg flex flex-col items-center shadow-2xl border border-white/5 animate-fade-in">
-                        <div className="mb-10 p-6 bg-gradient-to-br from-bg-card to-bg-main rounded-3xl shadow-xl relative group">
+                    <div className="glass p-12 w-full max-w-lg flex flex-col items-center animate-fade-in border-border rounded-[40px]">
+                        <div className="mb-10 p-6 bg-bg-card border border-border rounded-3xl relative group flex items-center justify-center">
                             <Logo size={140} className="group-hover:scale-105 transition-transform duration-500 ease-out" />
                             <div className="absolute inset-0 brand-shimmer rounded-3xl opacity-20"></div>
                         </div>
@@ -88,13 +114,16 @@ const ChatMain = () => {
                             Send and receive messages in real-time. Connect with your team instantly from any device.
                         </p>
 
-                        <div className="btn-primary px-10 py-4 rounded-2xl text-lg font-bold shadow-xl shadow-primary/30 hover:shadow-primary/50 transition-all active:scale-95 cursor-default">
+                        <div className="btn-primary px-10 py-4 rounded-2xl text-lg font-bold cursor-default">
                             Get Started
                         </div>
                     </div>
 
                     {/* Bottom Features (WhatsApp style) */}
-
+                    <div className="absolute bottom-8 flex items-center justify-center gap-2 text-text-muted text-sm opacity-70">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-lock"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>End-to-end encrypted messages</span>
+                    </div>
                 </div>
             )}
         </div>
